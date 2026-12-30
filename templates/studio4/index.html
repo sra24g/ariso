@@ -1,0 +1,115 @@
+<!doctype html><meta charset="utf-8"><title>AR-ISO • Storyboard</title>
+<style>
+@font-face{font-family:'Hind Siliguri';src:url(../../assets/fonts/HindSiliguri-Bold.ttf);font-weight:700}
+*{margin:0}body{overflow:hidden}canvas,section{position:absolute;inset:0}canvas{width:100vw;height:100vh}section[hidden]{display:none}
+</style>
+<main id="stage" data-composition-id="studio4" data-duration="10">
+<canvas data-layer="bg"></canvas>
+<section class="clip" data-transition="none"><canvas data-layer="subject"></canvas><canvas data-layer="detail"></canvas></section>
+<section class="clip" data-transition="slide"><canvas data-layer="subject"></canvas><canvas data-layer="detail"></canvas></section>
+<section class="clip" data-transition="zoom"><canvas data-layer="subject"></canvas><canvas data-layer="detail"></canvas></section></main>
+<script>
+const cfg=window.__AR_ISO_CONFIG__, plan=cfg.studio, tall=cfg.height>cfg.width,W=tall?720:1280,H=tall?1280:720
+const sections=[...document.querySelectorAll('section')],bg=document.querySelector('canvas')
+for(const a of document.querySelectorAll('canvas')){a.width=cfg.width;a.height=cfg.height}
+const clamp=u=>Math.max(0,Math.min(1,u)),ease=u=>1-(1-clamp(u))**3,pi=Math.PI
+let x,ink,accent,paper,i,t,d,u,rise,lang=plan.language,errors
+const num=v=>new Intl.NumberFormat(lang==='bn'?'bn-BD':'en-US',{maximumFractionDigits:2}).format(v)
+function start(el){x=el.getContext('2d');x.setTransform(cfg.width/W,0,0,cfg.height/H,0,0);x.clearRect(0,0,W,H);x.lineCap='round'}
+function box(a,b,w,h,r,c){x.beginPath();x.roundRect(a,b,w,h,r);x.fillStyle=c;x.fill()}
+function line(a,b,c,e,col,w){x.beginPath();x.moveTo(a,b);x.lineTo(c,e);x.strokeStyle=col;x.lineWidth=w;x.stroke()}
+function arc(a,b,r,c,w,k=1){if(k<=0)return;x.beginPath();x.arc(a,b,r,-pi/2,2*pi*k-pi/2);x.strokeStyle=c;x.lineWidth=w;x.stroke()}
+function disk(a,b,r,c){x.beginPath();x.arc(a,b,r,0,pi*2);x.fillStyle=c;x.fill()}
+function label(s,a,b,size,w,c=ink,min=17){
+ x.fillStyle=c;x.textAlign='center';x.textBaseline='middle'
+ do{x.font="700 "+size+"px 'Hind Siliguri',sans-serif";if(x.measureText(s).width<=w)break;size--}while(size>=min)
+ if(size<min&&plan.compact&&size>=14&&x.measureText(s).width<=w*1.18){x.font='700 '+min+'px Hind Siliguri';x.fillText(s,a,b+min*.07,w);return} if(size<min) errors.push({tag:'text',scene:i,reason:'too wide'})
+ x.fillText(s,a,b+size*.07)
+}
+function headline(str,a,b,width){
+ let parts=str.split(' '),best=[str],diff=Infinity
+ x.font="700 68px 'Hind Siliguri'"
+ if(x.measureText(str).width>width)for(let j=1;j<parts.length;j++){
+ let pair=[parts.slice(0,j).join(' '),parts.slice(j).join(' ')],z=Math.max(...pair.map(s=>x.measureText(s).width))
+ if(z<diff){best=pair;diff=z}}
+ let size=Math.min(68,Math.floor(68*width/Math.max(...best.map(s=>x.measureText(s).width))))
+ best.forEach((s,j)=>label(s,a,b+((j-(best.length-1)/2)*size*1.2)+22*(1-rise),size,width,j===1?accent:ink,27))
+}
+const art=(plan.artwork||[]).map(name=>{
+ if(!name)return null
+ const img=new Image();img.src='../../assets/studio4/'+name;return img
+})
+window.artReady=Promise.all(art.map(img=>img?img.decode():Promise.resolve()))
+function graph(kind){
+ if(art[i]){
+ let im=art[i],k=Math.min(515/im.naturalWidth,385/im.naturalHeight)*(.9+.08*rise+.02*u)
+ x.scale(k,k);x.drawImage(im,-im.naturalWidth/2,-im.naturalHeight/2);return
+ }
+ let [a,b]=plan.values||[0,0],f=ease(d/1.1),y=Math.sin(t*3)*5
+ const unit=plan.unit?' '+plan.unit:''
+ if(kind==='bars'){
+ let limit=Math.max(a,b,1)
+ for(let j=0;j<2;j++){
+ let v=j?b:a,yy=j*139-122,show=!j||i>0,k=(j===1&&i===1||j===0&&i===0)?f:1
+ label(plan.labels[j],-154,yy,28,190);label(show?num(v)+unit:'?',153,yy,32,199,accent)
+ box(-245,yy+32,490,37,12,ink+'18')
+ if(show&&v*k>0)box(-245,yy+32,490*v*k/limit,37,12,j?accent:ink)}
+ if(i===2)label((b>a?'+':'')+num(b-a)+unit,0,159+y,50,440,accent)
+ }else if(kind==='ring'){
+ let share=i===0?1:i===1?1-(1-b/a)*f:b/a
+ x.lineCap='butt';arc(0,-29,147,ink+'20',45);arc(0,-29,147,accent,45,share)
+ for(let j=0;j<20;j++){let ang=pi*j/10;line(Math.sin(ang)*181,Math.cos(ang)*181-29,Math.sin(ang)*189,Math.cos(ang)*189-29,ink,2)}
+ label(num(100*share)+'%',0,-22,65,220)
+ label(num(a*share)+unit,0,185+y,36,415,accent)
+ }else if(kind==='steps'){
+ let pos=-184+184*i
+ line(-184,0,184,0,ink+'30',13)
+ if(i)line(-184,0,pos-184*(1-f),0,accent,13)
+ for(let j=0;j<3;j++){
+ let a=-184+j*184
+ disk(a,0,59,j<=i?accent:ink+'22')
+ if(j===i)arc(a,0,75+y,accent,4)
+ if(j<i){line(a-24,0,a-7,17,paper,8);line(a-7,17,a+25,-17,paper,8)}
+ else label(num(j+1),a,0,52,80,j===i?paper:ink)}
+ if(plan.id==='ar-c'){box(-215,137,430,10,5,ink+'30');disk(-210+210*(i?i-1+f:0),142,21,accent)}
+ else {x.translate(pos+48,61+20*(1-f)+y);x.rotate(-.32);x.fillStyle=ink;x.beginPath();x.moveTo(0,0);x.lineTo(0,83);x.lineTo(22,58);x.lineTo(61,54);x.fill()}
+ }else if(kind==='puppet'){
+ let speaking=cfg.words.some(w=>w.start<=t&&t<w.end)
+ x.translate(0,y);box(-97,60,194,151,55,accent)
+ for(let side of [-1,1]){let h=side===1?65*Math.sin(t*4)-4:158;line(side*75,98,side*158,h,accent,38);disk(side*164,h,21,'#C48560')}
+ x.rotate(.07*Math.sin(3*t));box(-128,-164,256,250,92,ink);box(-111,-118,222,191,85,'#E8AA78')
+ for(let s of [-1,1]){box(s*46-9,-60,18,Math.sin(t*4)>.976?3:26,9,ink)}
+ box(-26,1,52,speaking?19+11*Math.sin(32*t):7,7,ink)
+ }else{
+ for(let j=0;j<3;j++){let a=(j-1)*164,yy=18+(j===i?-58*rise:0)+6*Math.sin(t*3+j)
+ let col=j===i?accent:ink
+ if(j===i){let h=Math.max(0,d);yy+=24*Math.exp(-4*h)*Math.cos(11*h)}
+ if(kind==='blocks'){for(let k=38;k>=0;k-=2)box(a-68+k,yy-72-k*.74,134,155,7,k>22?accent:ink)}
+ box(a-68,yy-72,135,155,kind==='blocks'?7:23,col)
+ label(num(j+1),a,yy,70,110,paper)
+ if(j===i){line(a-45,139,a+45,139,accent,9);disk(a,139,13,accent)}}
+ }
+}
+function seek(time){
+ errors=window.studioErrors=[];t=time;
+ if(document.fonts.status==='loaded'&&![...document.fonts].some(f=>f.status==='loaded'))errors.push({tag:'font',reason:'Missing Hind Siliguri'});i=cfg.scenes.findIndex(s=>t<s.end);if(i<0)i=2
+ let sc=cfg.scenes[i];d=t-sc.start;u=clamp(d/sc.duration);rise=ease(d/.4)
+ ;[paper,ink,accent]=plan.palette
+ start(bg);box(0,0,W,H,0,paper)
+ for(let j=0;j<W+36;j+=36)for(let k=0;k<H;k+=36)disk(j+10*Math.sin(.6*t),k,1.9,ink+'19')
+ let cx=tall?354:884,cy=tall?651:337
+ sections.forEach((el,j)=>el.hidden=j!==i)
+ start(sections[i].children[0]);x.save();x.translate(cx,cy+12*(1-rise));x.scale(.965+.035*rise+.018*u,.965+.035*rise+.018*u)
+ box(-294,-234,588,468,42,ink+'14');box(-294,-245,588,468,42,paper);x.strokeStyle=ink+'34';x.lineWidth=3;x.stroke()
+ x.save();graph(plan.graphic);x.restore();x.restore()
+ start(sections[i].children[1]);let a=tall?353:314
+ for(let j=0;j<3;j++){let w=(W-144)/3;box(60+j*(w+12),62,w,8,4,ink+'22');if(j<=i)box(60+j*(w+12),62,w*(j<i?1:u),8,4,accent)}
+ label(plan.topic,a,tall?143:167,30,tall?555:458,accent,20)
+ headline(plan.lines[i],a,tall?271:310,tall?570:470)
+ label('0'+(i+1)+'   /   03',a,tall?940:460,28,200,accent)
+ let cap=cfg.captions.find(c=>t>=c.start&&t<c.end)
+ if(cap)label(cap.words.map(v=>v.word).join(' '),W/2,tall?1031:609,39,tall?565:1040,ink,23)
+}
+window.__timelines={studio4:{seek}};Promise.all([window.artReady,document.fonts.load("700 48px 'Hind Siliguri'")]).then(()=>seek(0))
+</script>
+

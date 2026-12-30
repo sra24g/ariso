@@ -1,0 +1,67 @@
+# AR-ISO .gitignore — Keep secrets, renders, backups, and caches out of GitHub
+
+# Python & test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+node_modules/
+
+# Local Studio 4 files
+config/local.json
+config/pronunciation.json
+projects/v4-*/
+render_jobs/input-*.json
+# Secrets, credentials, keys & environment files
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.pfx
+*.p12
+*secret*
+*credential*
+*credentials*
+*token*
+*oauth*
+client_secrets*.json
+service_account*.json
+
+# Temp, locks, logs & intermediate audio
+*.lock
+*.tmp
+*.log
+*.wav
+*.ffmpeg.log
+
+# Backups, cloud mirrors & rendered media outputs
+backups/
+cloud/drive_mirror/
+exports/
+renders/
+products/
+projects/*/captions.srt
+projects/*/sync_config.json
+projects/*/quality_report.*
+projects/*/render_meta.json
+render_jobs/*.json
+
+# Generated voiceover audio & nested report artifacts
+*.mp3
+*.mp4
+projects/*/*/quality_gate.json
+projects/*/*/quality_report.*
+projects/showcase/qa_summary_partial.json
+
+projects/*/quality_gate.json
+previews/
+*.mp4.part
+
+projects/*/narration/
+assets/studio4/*
+!assets/studio4/.gitkeep
+!exple/*.mp4
+logs/*
+!logs/.gitkeep

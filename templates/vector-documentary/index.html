@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AR-ISO v3.0.1 Mode C — 2D Vector Cartoon Documentary</title>
+  <script src="../../assets/vendor/gsap.min.js"></script>
+  <style>
+    :root { --paper: #efe6d5; --ink: #1e2430; --crimson: #a8322d; --gold: #e5b84b; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: #1d222b; font-family: Georgia, serif; color: var(--ink); overflow: hidden; }
+    #stage { position: relative; width: 1280px; height: 720px; overflow: hidden; background: linear-gradient(160deg, #273142 0%, #161b24 100%); }
+    .bg-grain { position: absolute; inset: -40px; background-image: radial-gradient(rgba(229,184,75,0.08) 1.5px, transparent 1.5px); background-size: 38px 38px; }
+    .bg-circle { position: absolute; border: 2px solid rgba(229,184,75,0.16); border-radius: 50%; pointer-events: none; }
+    .clip { position: absolute; inset: 0; overflow: hidden; }
+    .cam { position: absolute; inset: 0; }
+    .safe { position: absolute; inset: 46px 78px 118px 78px; display: flex; flex-direction: column; justify-content: center; }
+    .is-vertical .safe { inset: 144px 46px 380px 46px; justify-content: space-between; }
+
+    .kicker { font-family: "Segoe UI", sans-serif; font-size: 16px; font-weight: 800; letter-spacing: 0.16em; color: var(--gold); text-transform: uppercase; }
+    .is-vertical .kicker { font-size: 20px; }
+    .vd-row { display: flex; align-items: center; gap: 28px; }
+    .is-vertical .vd-row { flex-direction: column; gap: 18px; flex: 1; justify-content: space-between; }
+    .vd-title { font-size: 60px; color: #f4ede0; margin-top: 16px; line-height: 1.08; }
+    .is-vertical .vd-title { font-size: 62px; }
+    .vd-sub { font-family: "Segoe UI", sans-serif; font-size: 22px; color: #c4cddb; margin-top: 16px; line-height: 1.4; }
+    .is-vertical .vd-sub { font-size: 31px; line-height: 1.34; }
+
+    #narrator { width: 340px; height: 420px; flex-shrink: 0; overflow: visible; }
+    .is-vertical #narrator { width: 300px; height: 340px; align-self: center; }
+
+    .doc-card { background: var(--paper); color: var(--ink); border-radius: 10px; padding: 40px 46px; box-shadow: 0 30px 65px rgba(0,0,0,0.45); border: 2px solid #d7c7aa; width: 960px; max-width: 100%; }
+    .is-vertical .doc-card { width: 100%; padding: 34px 30px; }
+    .hl-wrap { position: relative; display: inline-block; z-index: 1; }
+    .hl-bg { position: absolute; left: -6px; right: -6px; bottom: 2px; height: 62%; background: rgba(242,205,82,0.78); z-index: -1; transform-origin: left center; }
+    .doc-h { font-size: 46px; font-weight: 700; line-height: 1.22; }
+    .is-vertical .doc-h { font-size: 46px; }
+    .doc-p { font-family: "Segoe UI", sans-serif; font-size: 22px; line-height: 1.45; color: #3d3933; margin-top: 18px; }
+    .is-vertical .doc-p { font-size: 30px; line-height: 1.36; }
+
+    .vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 50%, transparent 52%, rgba(0,0,0,0.52) 100%); z-index: 20; }
+    .subtitle-strip {
+      position: absolute; left: 96px; right: 96px; bottom: 26px;
+      background: rgba(16,19,25,0.94); border: 1.5px solid rgba(229,184,75,0.42); color: #f4ede0;
+      border-radius: 16px; padding: 12px 26px; text-align: center; font-family: "Segoe UI", sans-serif;
+      font-size: 24px; font-weight: 700; line-height: 1.32; z-index: 25; overflow: hidden;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    }
+    .is-vertical .subtitle-strip { left: 36px; right: 36px; bottom: 242px; font-size: 36px; line-height: 1.24; padding: 14px 20px; }
+    .sub-w { display: inline-block; padding: 1px 5px; border-radius: 7px; color: #b8c2d0; }
+    .sub-w.past { color: #f4ede0; }
+    .sub-w.active { background: var(--gold); color: #1e2430; font-weight: 800; }
+  </style>
+</head>
+<body>
+  <div id="stage" data-composition-id="vector-doc-demo" data-duration="10.9">
+    <div class="bg-grain" id="vd-grain" data-layer="bg"></div>
+    <div class="bg-circle" id="vd-ring1" style="width:420px;height:420px;top:-120px;right:-90px;"></div>
+    <div class="bg-circle" id="vd-ring2" style="width:280px;height:280px;bottom:80px;left:-90px;"></div>
+
+    <!-- Scene 1 -->
+    <div class="clip" id="vd-c1" data-start="0" data-duration="4.0" data-transition="none">
+      <div class="cam" id="vd-cam1">
+        <div class="safe">
+          <div class="vd-row">
+            <div style="flex:1.25;">
+              <div class="kicker vd1" data-layer="detail">CREATIVE CODE</div>
+              <h1 class="vd-title vd1-words">The Untold Story of <span style="color:#e5b84b;">Creative Code</span></h1>
+              <p class="vd-sub vd1">Flat-shaded vector characters, archival documents, and animated highlights for documentary storytelling.</p>
+            </div>
+            <svg id="narrator" data-layer="subject" viewBox="0 0 350 440">
+              <path d="M 85 245 Q 160 220 235 245 L 260 440 L 60 440 Z" fill="#a8322d"/>
+              <path d="M 135 240 L 160 320 L 185 240 Z" fill="#efe6d5"/>
+              <polygon points="154,252 166,252 169,310 160,322 151,310" fill="#1e2430"/>
+              <g id="arm-r">
+                <path d="M 218 262 Q 262 238 278 188" fill="none" stroke="#a8322d" stroke-width="28" stroke-linecap="round"/>
+                <circle cx="280" cy="179" r="16" fill="#e8b896"/>
+              </g>
+              <rect x="142" y="195" width="36" height="45" rx="8" fill="#dba682"/>
+              <g id="char-head">
+                <circle cx="160" cy="145" r="64" fill="#e8b896"/>
+                <path d="M 96 140 Q 98 72 162 72 Q 224 72 224 138 Q 198 106 156 106 Q 118 106 96 140 Z" fill="#3b2c25" stroke="#574137" stroke-width="2"/>
+                <rect x="118" y="128" width="34" height="24" rx="6" fill="none" stroke="#1e2430" stroke-width="4"/>
+                <rect x="168" y="128" width="34" height="24" rx="6" fill="none" stroke="#1e2430" stroke-width="4"/>
+                <line x1="152" y1="140" x2="168" y2="140" stroke="#1e2430" stroke-width="4"/>
+                <circle class="eye" cx="135" cy="140" r="4.8" fill="#1e2430"/>
+                <circle class="eye" cx="185" cy="140" r="4.8" fill="#1e2430"/>
+                <path id="char-mouth-smile" d="M 142 174 Q 160 189 178 174" fill="none" stroke="#1e2430" stroke-width="4.2" stroke-linecap="round"/>
+                <ellipse id="char-mouth-open" cx="160" cy="178" rx="14" ry="0" fill="#4a1d1a" opacity="0"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scene 2 (wipe transition) -->
+    <div class="clip" id="vd-c2" data-start="3.6" data-duration="4.0" data-transition="wipe">
+      <div class="cam" id="vd-cam2">
+        <div class="safe" style="align-items:center;justify-content:center;">
+          <div class="doc-card" id="doc" data-layer="subject">
+            <div style="font-family:'Segoe UI',sans-serif;font-size:18px;font-weight:800;letter-spacing:0.14em;color:#a8322d;margin-bottom:14px;">ARCHIVAL BRIEF · CASE #042</div>
+            <svg class="process-mark" aria-hidden="true" viewBox="0 0 200 80" style="width:160px;max-width:80%;flex:none;display:block;margin:12px auto" fill="none" stroke="#954a2f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M12 8H188V72H12ZM12 20H188M12 60H188M69 20V60M131 20V60"/><circle cx="40" cy="49" r="6"/><circle cx="100" cy="40" r="9"/><circle cx="160" cy="35" r="12"/></svg><div class="doc-h">A few lines of code can move an entire scene with <span class="hl-wrap"><span class="hl-bg" id="hl1" data-layer="detail"></span>code-driven animation</span>.</div>
+            <p class="doc-p">Every camera push, highlight sweep, and narrator beat runs deterministically inside clean timelines.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scene 3 (zoom transition) -->
+    <div class="clip" id="vd-c3" data-start="7.2" data-duration="4.0" data-transition="zoom">
+      <div class="cam" id="vd-cam3">
+        <div class="safe" style="align-items:center;text-align:center;justify-content:center;">
+          <div class="kicker vd3" data-layer="detail">DOCUMENTARY ENGINE READY</div>
+          <h2 class="vd-title vd3-words" style="max-width:920px;">Every Frame Tells a <span style="color:#e5b84b;">Story</span></h2>
+          <svg class="result-mark" data-layer="subject" aria-hidden="true" viewBox="0 0 200 80" style="width:210px;max-width:80%;flex:none;display:block;margin:12px auto" fill="none" stroke="#ddaf50" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M12 8H188V72H12ZM12 20H188M12 60H188M69 20V60M131 20V60"/><circle cx="40" cy="49" r="6"/><circle cx="100" cy="40" r="9"/><circle cx="160" cy="35" r="12"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="vignette"></div>
+  </div>
+
+  <script src="../../assets/vendor/ariso_runtime.js"></script>
+  <script>
+    window.__timelines = window.__timelines || {};
+    ARISO.setupAutoSubtitles();
+    const [sc0, sc1, sc2] = ARISO.scenes;
+    const tl = gsap.timeline({ paused: true });
+
+    tl.to("#vd-grain", { x: -38, y: -26, duration: ARISO.duration, ease: "none" }, 0)
+      .to("#vd-ring1", { scale: 1.18, x: -24, y: 24, duration: ARISO.duration, ease: "sine.inOut" }, 0)
+      .to("#vd-ring2", { scale: 1.22, x: 30, y: -20, duration: ARISO.duration, ease: "sine.inOut" }, 0);
+
+    // Character blinking every ~3.3s + subtle head tilt/nod + hand gestures
+    ARISO.scheduleBlinks(tl, ".eye", "160 140");
+    tl.to("#char-head", { rotation: 3.5, svgOrigin: "160 198", duration: 1.2, yoyo: true, repeat: 8, ease: "sine.inOut" }, 0);
+
+    const w1 = ARISO.splitWordsInNode(document.querySelector(".vd1-words"));
+    ARISO.sceneIn(tl, "#vd-c1", sc0.start, "none");
+    ARISO.cameraPush(tl, "#vd-cam1", sc0.start, sc0.end + 0.4, { z0: 1.0, z1: 1.08, x0: 0, x1: -8, y0: 0, y1: -6 });
+    tl.from(".vd1", { opacity: 0, y: 24, duration: 0.48, stagger: 0.12, ease: "power3.out" }, sc0.start + 0.08)
+      .from(w1, { opacity: 0, y: 26, scale: 0.9, duration: 0.42, stagger: 0.1, ease: "back.out(1.4)" }, sc0.start + 0.14)
+      .from("#narrator", { opacity: 0, y: 48, duration: 0.65, ease: "back.out(1.2)" }, sc0.start + 0.2)
+      .to("#arm-r", { rotation: 18, svgOrigin: "218 262", duration: 0.52, yoyo: true, repeat: 5, ease: "sine.inOut" }, sc0.start + 0.75);
+    ARISO.sceneOut(tl, "#vd-c1", sc1.start + 0.28, sc1.transition);
+
+    ARISO.sceneIn(tl, "#vd-c2", sc1.start, sc1.transition, 0.50);
+    ARISO.cameraPush(tl, "#vd-cam2", sc1.start, sc1.end + 0.4, { z0: 1.0, z1: 1.08, x0: -5, x1: 5, y0: 4, y1: -6 });
+    tl.from("#doc", { opacity: 0, y: 42, rotation: -3.2, scale: 0.92, duration: 0.62, ease: "back.out(1.3)" }, sc1.start + 0.25)
+      .from("#hl1", { scaleX: 0, duration: 0.9, ease: "power3.out" }, sc1.start + 0.95)
+      .to("#doc", { rotation: -0.4, duration: 1.6, ease: "sine.inOut" }, sc1.start + 1.3);
+    ARISO.sceneOut(tl, "#vd-c2", sc2.start + 0.28, sc2.transition);
+
+    const w3 = ARISO.splitWordsInNode(document.querySelector(".vd3-words"));
+    ARISO.sceneIn(tl, "#vd-c3", sc2.start, sc2.transition, 0.50);
+    ARISO.cameraPush(tl, "#vd-cam3", sc2.start, ARISO.duration, { z0: 1.0, z1: 1.08, x0: 0, x1: 0, y0: 4, y1: -6 });
+    tl.from(".vd3", { opacity: 0, y: 22, duration: 0.48, ease: "power3.out" }, sc2.start + 0.24)
+      .from(w3, { opacity: 0, y: 24, scale: 0.88, duration: 0.42, stagger: 0.1, ease: "back.out(1.4)" }, sc2.start + 0.34);
+
+    const marks = document.querySelectorAll(".process-mark");
+    if (marks.length) tl.from(marks, {scale:0.65, opacity:0, transformOrigin:"center", stagger:0.12, duration:0.42, ease:"back.out(1.4)"}, sc1.start+0.46);
+    tl.from(".result-mark", {opacity:0, y:16, duration:0.4, ease:"power2.out"}, sc2.start+0.32);
+    document.querySelectorAll(".result-mark path").forEach(path => {
+      const len = path.getTotalLength();
+      tl.fromTo(path, {strokeDasharray:len, strokeDashoffset:len}, {strokeDashoffset:0, duration:Math.min(1.2, sc2.duration*0.5), ease:"power2.inOut"}, sc2.start+0.44);
+    });
+    window.__timelines["vector-doc-demo"] = tl;
+  </script>
+</body>
+</html>

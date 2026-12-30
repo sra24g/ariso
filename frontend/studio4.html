@@ -1,0 +1,120 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AR-ISO • Studio 4</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f4ee;color:#1b2d29;font:15px 'Segoe UI',sans-serif;margin:0}
+header{padding:18px 5vw;background:#122d2b;color:#fff;display:flex;align-items:center;gap:16px;flex-wrap:wrap}header b{letter-spacing:2px;font-size:19px}header em{font-size:11px;background:#d6fb82;color:#122d2b;padding:5px 9px;border-radius:20px;font-style:normal;font-weight:700}
+main{max-width:1260px;margin:25px auto;padding:0 3%;display:grid;grid-template-columns:1.5fr 1fr;gap:22px}article,aside{min-width:0}aside{position:sticky;top:16px;align-self:start}
+section{background:white;padding:21px;border:1px solid #d9dfd5;border-radius:16px;margin-bottom:15px}
+h2{font-size:18px;margin:0 0 15px;letter-spacing:-.4px}label,small{color:#47635c;font-size:13px}label{display:block;flex:1;min-width:0}input,select,textarea,button{font:inherit;padding:10px 12px;border:1px solid #cedbd5;border-radius:8px;min-width:0;background:#fbfcf9;color:inherit}
+textarea,input:not([type=checkbox]),select{width:100%;margin:5px 0 9px;color:#142d29;font-size:14px}textarea{resize:vertical}button{font-weight:600;cursor:pointer}button:hover{border-color:#15866a;background:#edfbf1;color:#193d35}button:disabled{opacity:.45;cursor:wait}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.beat{display:grid;grid-template-columns:26px 1fr 75px;gap:8px;align-items:center}.beat b{font-size:14px;color:#337766}
+#gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#gallery button{font-size:13px;text-align:left;padding:9px 7px;border:2px solid transparent}#gallery button.selected{border-color:#136b58;box-shadow:0 0 0 1px white inset}
+#gallery i{width:12px;height:12px;display:inline-block;margin:0 6px 0 0;border-radius:100%}summary{cursor:pointer;font-weight:600;padding:7px 0}
+video{width:100%;height:42vh;min-height:235px;background:#122322;border-radius:12px}#status{white-space:pre-wrap;padding:10px 0;max-height:150px;overflow:auto;overflow-wrap:anywhere;font-size:13px}#out{white-space:pre-wrap;max-height:210px;overflow:auto;font-size:14px}#preview{background:#c7f473;color:#163a2e}#final{background:#175e4f;color:white}#device{margin-left:auto;color:#c5ddd0}progress{width:100%;accent-color:#237663}#history{width:auto;max-width:260px;margin:0}#clip{font-size:13px}
+@media(max-width:820px){main{display:block}aside{position:static}#gallery{grid-template-columns:repeat(2,1fr)}#device{display:none}.row label{min-width:115px}}
+</style>
+<header><b>AR-ISO</b><em>STUDIO 4</em><small id="device"></small><select id="history" aria-label="History"></select><button id="new" style="color:#203934">New project</button></header>
+<main><article>
+<section><h2>01　Story</h2><div class="row"><label>Project ID<input id="id"></label><label>Topic<input id="topic" maxlength="55"></label></div>
+<div class="row"><label>Language<select id="language"><option value="">Detect language</option><option value="bn">Bangla</option><option value="en">English</option></select></label><label>Frame<select id="format"><option>9:16</option><option>16:9</option></select></label><label>Voice<select id="voice"><option value="none">Music + effects</option><option value="local">Offline</option><option value="elevenlabs">ElevenLabs</option><option value="gemini">Gemini</option><option value="auto">Cloud first</option></select></label></div>
+<small>Write three headlines, up to eight words each. Seconds apply without narration.</small>
+<div id="beats"></div>
+<details><summary>Scene artwork</summary><small>Place PNG, JPEG or WebP files in assets/studio4, then refresh the list. Use letters, digits, _ or - in names. Artwork replaces the diagram for a scene. Choose a non-chart motion style.</small><div class="row" id="art"></div><button id="refresh">Refresh artwork</button></details>
+<details><summary>Spoken lines &amp; delivery</summary><small>Leave blank to read the headlines. Cloud voices send the text to the selected provider and can incur charges. Tone controls apply to offline speech.</small><div id="spoken"></div></details></section>
+<section><h2>02　Visual style</h2><div class="row"><label>Motion<select id="style"></select></label><label>Color palette<select id="palette"></select></label></div>
+<div id="gallery"></div>
+<div class="row"><label>First value<input type="number" min="0" id="a"></label><label>Second value<input type="number" min="0" id="b"></label><label>Unit<input id="unit"></label></div>
+<div class="row"><label>First label<input id="l0"></label><label>Second label<input id="l1"></label></div>
+<button id="suggest">Recommend three styles</button><div id="choices"></div></section>
+<section><details><summary>03　Publishing copy &amp; sources</summary><label>Title<input id="title"></label><label>Description and hashtags<textarea id="description" rows="3"></textarea></label><label>Tags<input id="tags"></label><label>Sources, one per line<textarea id="sources"></textarea></label><button id="draft">Draft hooks &amp; check SEO</button><div id="out"></div></details></section>
+</article><aside><section><h2>Monitor</h2><video controls playsinline id="player" preload="auto"></video><select aria-label="Video library" id="clip"></select>
+<div class="row"><label><input type="checkbox" id="low"> Small preview</label><label><input type="checkbox" id="hd"> 720p final</label></div>
+<div id="status" aria-live="polite">Ready</div><progress id="progress" value="0" max="100"></progress>
+<div class="row"><button id="preview">Render preview</button><button id="final">Export final</button></div><p><small>Review a matching preview before exporting. Final videos go to exports/. Reusing an ID updates that project.</small></p>
+<button id="prefs">Save style defaults</button></section>
+<section><h2>Maintenance</h2><div class="row"><button id="check">Run health check</button><button id="repair">Run safe repairs</button></div></section></aside></main>
+<script nonce="%%TOKEN%%">
+const $=s=>document.getElementById(s),fields=['id','topic','language','format','voice','style','palette','unit','title','description','tags']
+let data,watch=false
+async function api(url,obj){
+ const r=await fetch('/'+url,obj?{method:'POST',headers:{'X-Studio':'%%TOKEN%%'},body:JSON.stringify(obj)}:{})
+ const result=await r.json();if(!r.ok)throw Error(result.error||'Request failed');return result
+}
+function message(t){$('status').textContent=t}
+function option(s,t,v){$(s).add(new Option(t,v))}
+function play(src){$('player').src=src+'?v='+Date.now()}
+function read(){
+ const job=Object.fromEntries(fields.map(k=>[k,$(k).value.trim()]))
+ const vals=k=>[0,1,2].map(i=>$(k+i).value.trim())
+ job.artwork=vals('asset');job.lines=vals('line');job.seconds=vals('sec').map(Number);job.tones=vals('tone')
+ job.speech=vals('speech').map((v,i)=>v||job.lines[i])
+ if($('a').value||$('b').value){if(!$('a').value||!$('b').value)throw Error('Fill both values or leave both empty.');job.values=[Number($('a').value),Number($('b').value)]}
+ if($('l0').value&&$('l1').value)job.labels=[$('l0').value,$('l1').value]
+ job.sources=$('sources').value.split('\n').filter(Boolean)
+ for(let k of ['low','hd'])job[k]=$(k).checked
+ return job
+}
+function highlight(){for(let b of $('gallery').children)b.classList.toggle('selected',b.dataset.id===$('style').value)}
+function fill(j){
+ for(let k of fields)$(k).value=j[k]||({style:'auto',format:'9:16',voice:'none'}[k]||'')
+ for(let k of ['low','hd'])$(k).checked=!!j[k]
+ $('sources').value=(j.sources||[]).join('\n')
+ for(let i=0;i<3;i++){
+ $('asset'+i).value=j.artwork?.[i]||'';$('asset'+i).onchange()
+ $('line'+i).value=j.lines[i];$('sec'+i).value=(j.seconds||[3,3.8,3.2])[i]
+ $('speech'+i).value=j.speech?.[i]===j.lines[i]?'':j.speech?.[i]||'';$('tone'+i).value=j.tones?.[i]||'natural'}
+ for(let i=0;i<2;i++){$('l'+i).value=j.labels?.[i]||'';$(i?'b':'a').value=j.values?.[i]??''}
+ $('out').textContent='';$('choices').replaceChildren();highlight()
+}
+function library(extra=[]){
+ $('clip').replaceChildren();for(let v of [...extra,...data.clips.slice().sort((a,b)=>Number(b.startsWith('v4-'))-Number(a.startsWith('v4-'))).map(f=>'/media/exple/'+f)])option('clip',v.split('/').slice(-2).join(' / '),v)
+ if($('clip').value)play($('clip').value)
+}
+function historyMenu(){ $('history').replaceChildren();option('history','Open project…','');for(let id of data.history)option('history',id,id)}
+async function poll(){
+ let s=await api('state');message(s.status)
+ let match=s.status.match(/(\d+)%/);$('progress').value=match?Number(match[1]):s.busy?2:s.result?100:0
+ if(s.busy){setTimeout(poll,1100);return}
+ watch=false
+ if(s.result?.video){data=await api('data');historyMenu();library([s.result.video]);message('Passed quality checks • '+s.result.output)}
+ if(s.result?.plan)$('out').textContent=s.result.plan.choices.join(' / ')+'\n'+s.result.hooks.join('\n')+'\n'+s.result.seo
+ if(s.result?.duplicates?.length)message($('status').textContent+'\nMatching script in '+s.result.duplicates.join(', '))
+}
+async function action(k){
+ try{
+ if(watch)return
+ let j=['check','repair'].includes(k)?{}:read()
+ let o=await api(k,j)
+ if(k==='prefs'){data.preferences=Object.fromEntries(['format','style','palette','low','hd','language'].map(k=>[k,j[k]]));message('Saved local defaults');return}
+ if(k==='suggest'){
+ $('choices').replaceChildren();for(let key of o.choices){let b=document.createElement('button');b.textContent=data.styles[key][1];b.onclick=()=>{$('style').value=key;highlight()};$('choices').append(b)}return}
+ watch=true;await poll()
+ }catch(e){watch=false;message(e.message)}
+}
+function loadArt(){
+ for(let i=0;i<3;i++){
+ let id='asset'+i,el=$(id),v=el.value;el.replaceChildren();option(id,'Diagram','')
+ for(let f of data.artwork)option(id,f,f)
+ el.value=v;el.onchange=()=>{let img=$('picture'+i);img.hidden=!el.value;if(el.value)img.src='/art/'+el.value};el.onchange()
+ }}
+async function boot(){
+ data=await api('data')
+ $('device').textContent=data.hardware.cpu+' threads · '+data.hardware.freeGB+' GB available'
+ for(let i=0;i<3;i++){
+ $('art').insertAdjacentHTML('beforeend','<label>Scene '+(i+1)+'<select id="asset'+i+'"></select><img hidden style="width:100%;height:80px;object-fit:contain" alt="Artwork" id="picture'+i+'"></label>')
+ $('beats').insertAdjacentHTML('beforeend','<div class="beat"><b>0'+(i+1)+'</b><input aria-label="Headline '+i+'" id="line'+i+'"><input aria-label="Seconds '+i+'" type="number" min="1" max="30" step=".1" id="sec'+i+'"></div>')
+ $('spoken').insertAdjacentHTML('beforeend','<div class="row"><label>Line '+(i+1)+'<input id="speech'+i+'"></label><label>Tone<select id="tone'+i+'"><option>natural</option><option>bright</option><option>calm</option></select></label></div>')}
+ loadArt();$('refresh').onclick=async()=>{data=await api('data');loadArt()}
+ option('style','Automatic','auto');option('palette','Match motion','')
+ for(let [key,r] of Object.entries(data.styles)){
+ for(let s of ['style','palette'])option(s,r[1],key)
+ let btn=document.createElement('button'),sw=document.createElement('i');sw.style.background=r[5];btn.append(sw,document.createTextNode(r[1]));btn.dataset.id=key;btn.style.background=r[3];btn.style.color=r[4];btn.onclick=()=>{$('style').value=key;highlight()};$('gallery').append(btn)}
+ $('style').onchange=highlight
+ $('history').onchange=async()=>{if(!$('history').value)return;let v=await api('open/'+$('history').value);fill(v.job);library(v.videos)}
+ $('new').onclick=()=>{fill({...data.preferences,id:'story-'+Date.now(),lines:['','',''],voice:'none',topic:'',values:[],speech:[],title:'',tags:'',description:'',sources:[]});library()}
+ $('clip').onchange=()=>play($('clip').value)
+ for(let k of ['preview','draft','check','repair','final','suggest','prefs'])$(k).onclick=()=>action(k)
+ historyMenu();fill({...data.demo,...data.preferences,id:'sample-'+Date.now()});library()
+ if((await api('state')).busy){watch=true;poll()}
+}
+boot().catch(e=>message(e.message))
+</script></html>

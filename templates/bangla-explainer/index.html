@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <title>AR-ISO v3.0.1 Mode D — Bangla Educational Explainer</title>
+  <script src="../../assets/vendor/gsap.min.js"></script>
+  <style>
+    @font-face { font-family: "Hind Siliguri"; src: url("../../assets/fonts/HindSiliguri-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; }
+    @font-face { font-family: "Hind Siliguri"; src: url("../../assets/fonts/HindSiliguri-SemiBold.ttf") format("truetype"); font-weight: 600; font-style: normal; }
+    @font-face { font-family: "Hind Siliguri"; src: url("../../assets/fonts/HindSiliguri-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; }
+    @font-face { font-family: "Noto Sans Bengali"; src: url("../../assets/fonts/NotoSansBengali.ttf") format("truetype"); font-weight: 100 900; font-style: normal; }
+    :root { --cream: #f7f1e3; --beige: #ece1cb; --ink: #1e1b18; --red: #c62828; --yellow: #f6c945; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: var(--cream); font-family: "Hind Siliguri", "Noto Sans Bengali", "Nirmala UI", sans-serif; color: var(--ink); overflow: hidden; }
+    #stage { position: relative; width: 1280px; height: 720px; overflow: hidden; background: radial-gradient(circle at 80% 18%, #fffaf0 0%, var(--cream) 56%, var(--beige) 100%); }
+    .dots { position: absolute; inset: -40px; background-image: radial-gradient(rgba(30,27,24,0.09) 1.8px, transparent 1.8px); background-size: 32px 32px; }
+    .bn-blob { position: absolute; border-radius: 50%; pointer-events: none; opacity: 0.22; }
+    .bn-blob.b1 { width: 260px; height: 260px; background: var(--yellow); top: -60px; right: -40px; }
+    .bn-blob.b2 { width: 200px; height: 200px; background: var(--red); bottom: 130px; left: -60px; filter: blur(18px); opacity: 0.16; }
+    .clip { position: absolute; inset: 0; overflow: hidden; }
+    .cam { position: absolute; inset: 0; }
+
+    .safe { position: absolute; inset: 46px 78px 118px 78px; display: flex; flex-direction: column; justify-content: center; }
+    .is-vertical .safe { inset: 158px 60px 390px 60px; justify-content: space-between; }
+
+    .badge { display: inline-block; align-self: flex-start; background: var(--red); color: #fff; font-weight: 700; font-size: 20px; padding: 8px 20px; border-radius: 999px; }
+    .is-vertical .badge { font-size: 24px; padding: 9px 22px; }
+
+    .bn-row { display: flex; align-items: center; gap: 30px; margin-top: 16px; }
+    .is-vertical .bn-row { flex-direction: column; gap: 18px; flex: 1; justify-content: space-between; margin-top: 14px; }
+
+    .bn-h1 { font-size: 58px; font-weight: 700; line-height: 1.24; }
+    .is-vertical .bn-h1 { font-size: 62px; line-height: 1.2; }
+    .hl-yellow { background: var(--yellow); padding: 2px 12px; border-radius: 10px; display: inline-block; }
+    .hl-red { color: var(--red); }
+    .bn-sub { font-size: 24px; font-weight: 600; color: #463f38; margin-top: 16px; line-height: 1.42; }
+    .is-vertical .bn-sub { font-size: 31px; line-height: 1.36; margin-top: 16px; }
+
+    #bn-char { width: 320px; height: 360px; flex-shrink: 0; overflow: visible; }
+    .is-vertical #bn-char { width: 290px; height: 326px; align-self: center; }
+
+    .steps-row { display: flex; gap: 26px; margin-top: 26px; }
+    .is-vertical .steps-row { flex-direction: column; gap: 20px; margin-top: 18px; width: 100%; }
+    .step-card { flex: 1; background: #fffdf8; border: 2.5px solid var(--ink); border-radius: 22px; padding: 26px 24px; box-shadow: 7px 7px 0 var(--ink); }
+    .is-vertical .step-card { padding: 22px 22px; display: flex; align-items: center; gap: 20px; }
+    .step-num { width: 52px; height: 52px; flex-shrink: 0; border-radius: 50%; background: var(--yellow); border: 2.5px solid var(--ink); display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700; }
+    .step-title { font-size: 29px; font-weight: 700; margin-top: 14px; line-height: 1.28; }
+    .is-vertical .step-title { margin-top: 0; font-size: 34px; }
+    .step-desc { font-size: 21px; color: #463f38; margin-top: 8px; line-height: 1.38; font-weight: 500; }
+    .is-vertical .step-desc { font-size: 30px; line-height: 1.3; margin-top: 4px; }
+
+    .subtitle-strip {
+      position: absolute; left: 96px; right: 96px; bottom: 26px;
+      background: rgba(30,27,24,0.94); color: #fff; border-radius: 16px;
+      padding: 12px 26px; text-align: center; font-size: 26px; font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.22); z-index: 25; line-height: 1.34;
+      overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    }
+    .is-vertical .subtitle-strip { left: 36px; right: 36px; bottom: 208px; font-size: 36px; line-height: 1.28; padding: 14px 20px; }
+    .sub-w { display: inline-block; padding: 1px 6px; border-radius: 7px; color: #cfc9be; }
+    .sub-w.past { color: #fff; }
+    .sub-w.active { background: var(--yellow); color: #1e1b18; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div id="stage" data-composition-id="bangla-explainer-demo" data-duration="11.25">
+    <div class="dots" id="bn-dots" data-layer="bg"></div>
+    <div class="bn-blob b1" id="bn-b1"></div>
+    <div class="bn-blob b2" id="bn-b2"></div>
+
+    <!-- Scene 1 -->
+    <div class="clip" id="bn-c1" data-start="0" data-duration="4.1" data-transition="none">
+      <div class="cam" id="bn-cam1">
+        <div class="safe">
+          <div class="badge bn1" data-layer="detail">ভিডিও এডিটিং</div>
+          <div class="bn-row">
+            <div style="flex:1.25;">
+              <h1 class="bn-h1 bn1-words">লেখা থেকে <span class="hl-yellow">ভিডিও</span><br />হয় <span class="hl-red">কীভাবে?</span></h1>
+              <p class="bn-sub bn1">কথার সঙ্গে মিলিয়ে কখন কোন ছবি দেখাবেন, সেটাই এডিটিংয়ের মূল কাজ।</p>
+            </div>
+            <svg id="bn-char" data-layer="subject" viewBox="0 0 320 360">
+              <path d="M 65 205 Q 140 180 215 205 L 236 360 L 44 360 Z" fill="#1e1b18"/>
+              <path d="M 105 200 L 140 265 L 175 200 Z" fill="#f6c945"/>
+              <g id="bn-hand">
+                <path d="M 205 220 Q 245 190 256 144" fill="none" stroke="#c62828" stroke-width="24" stroke-linecap="round"/>
+                <circle cx="256" cy="136" r="15" fill="#e5b08c"/>
+              </g>
+              <rect x="124" y="160" width="32" height="40" rx="8" fill="#d9a17d"/>
+              <g id="char-head">
+                <circle cx="140" cy="115" r="56" fill="#e5b08c"/>
+                <path d="M 85 110 Q 86 52 142 52 Q 196 52 196 108 Q 168 82 134 82 Q 102 82 85 110 Z" fill="#1e1b18"/>
+                <circle class="bn-eye" cx="120" cy="112" r="5.2" fill="#1e1b18"/>
+                <circle class="bn-eye" cx="160" cy="112" r="5.2" fill="#1e1b18"/>
+                <path id="char-mouth-smile" d="M 122 139 Q 140 155 158 139" fill="none" stroke="#1e1b18" stroke-width="4.2" stroke-linecap="round"/>
+                <ellipse id="char-mouth-open" cx="140" cy="144" rx="13" ry="0" fill="#5e1b1b" opacity="0"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scene 2 (slide transition) -->
+    <div class="clip" id="bn-c2" data-start="3.7" data-duration="4.1" data-transition="slide">
+      <div class="cam" id="bn-cam2">
+        <div class="safe">
+          <div class="badge bn2" data-layer="detail">৩টি সহজ ধাপ</div>
+          <h2 class="bn-h1 bn2" style="margin-top:14px;">গল্প সাজান <span class="hl-yellow">ধাপে ধাপে</span></h2>
+          <div class="steps-row" data-layer="subject">
+            <div class="step-card bcard">
+              <div class="step-num"><svg class="process-mark" width="32" height="32" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 5H34V35H6ZM12 14H27M12 21H27M12 28H21"/></svg></div>
+              <div>
+                <div class="step-title">কথা লিখুন</div>
+                <div class="step-desc">প্রতি বাক্যে একটি ভাব রাখুন।</div>
+              </div>
+            </div>
+            <div class="step-card bcard">
+              <div class="step-num" style="background:var(--red);color:#fff;"><svg class="process-mark" width="32" height="32" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3"><path d="M2 20H7L11 9 16 31 22 4 27 35 32 20H38"/></svg></div>
+              <div>
+                <div class="step-title">দৃশ্য সাজান</div>
+                <div class="step-desc">কথার তালে ছবি বদলান।</div>
+              </div>
+            </div>
+            <div class="step-card bcard">
+              <div class="step-num"><svg class="process-mark" width="32" height="32" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 22V35H36V22M20 28V4M10 14L20 4 30 14"/></svg></div>
+              <div>
+                <div class="step-title">সাবটাইটেল যোগ করুন</div>
+                <div class="step-desc">জোর দেওয়া শব্দটি রঙিন করুন।</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scene 3 (zoom transition) -->
+    <div class="clip" id="bn-c3" data-start="7.4" data-duration="4.1" data-transition="zoom">
+      <div class="cam" id="bn-cam3">
+        <div class="safe" style="align-items:center;text-align:center;justify-content:center;">
+          <div class="badge bn3" data-layer="detail" style="align-self:center;">শেষ ধাপ</div>
+          <h2 class="bn-h1 bn3-words" style="margin-top:24px;max-width:940px;">এক্সপোর্টের আগে <span class="hl-yellow">শব্দ ও ছবি</span> মিলিয়ে নিন</h2>
+          <svg class="result-mark" data-layer="subject" aria-hidden="true" viewBox="0 0 200 80" style="width:210px;max-width:80%;flex:none;display:block;margin:12px auto" fill="none" stroke="#bc482a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><rect x="43" y="10" width="114" height="60" rx="10"/><path d="M89 25L118 40 89 55Z"/><path d="M6 40H15L20 23 28 57 34 40H43M157 40H166L172 23 180 57 185 40H194"/></svg>
+          <svg viewBox="0 0 500 118" width="480" style="max-width:94%;flex:none;margin-top:18px" aria-label="ছবি ও শব্দের টাইমলাইন">
+            <rect x="1" y="1" width="498" height="116" rx="15" fill="#302a26"/>
+            <g fill="#f6c04e">
+              <rect x="14" y="14" width="125" height="36" rx="6"/>
+              <rect x="145" y="14" width="196" height="36" rx="6" fill="#dc6c4b"/>
+              <rect x="347" y="14" width="139" height="36" rx="6"/>
+            </g>
+            <g id="voice-wave" stroke="#f7ead9" stroke-width="4" stroke-linecap="round"></g>
+            <g id="edit-playhead"><path d="M0 5V113" stroke="#fff" stroke-width="4"/><path d="M-9 5H9L0 18Z" fill="#fff"/></g>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/vendor/ariso_runtime.js"></script>
+  <script>
+    window.__timelines = window.__timelines || {};
+    ARISO.setupAutoSubtitles();
+    const [sc0, sc1, sc2] = ARISO.scenes;
+    const tl = gsap.timeline({ paused: true });
+
+    tl.to("#bn-dots", { x: -32, y: -32, duration: ARISO.duration, ease: "none" }, 0)
+      .to("#bn-b1", { x: -45, y: 40, scale: 1.18, duration: ARISO.duration, ease: "sine.inOut" }, 0)
+      .to("#bn-b2", { x: 40, y: -36, scale: 1.2, duration: ARISO.duration, ease: "sine.inOut" }, 0);
+
+    // Character blink every ~3.3s + subtle head movement + hand gestures
+    ARISO.scheduleBlinks(tl, ".bn-eye", "140 112");
+    tl.to("#char-head", { rotation: 3.5, svgOrigin: "140 162", duration: 1.15, yoyo: true, repeat: 8, ease: "sine.inOut" }, 0);
+
+    const w1 = ARISO.splitWordsInNode(document.querySelector(".bn1-words"));
+    ARISO.sceneIn(tl, "#bn-c1", sc0.start, "none");
+    ARISO.cameraPush(tl, "#bn-cam1", sc0.start, sc0.end + 0.4, { z0: 1.0, z1: 1.045, x0: 0, x1: -8, y0: 0, y1: -5 });
+    tl.from(".bn1", { opacity: 0.88, y: 12, duration: 0.48, stagger: 0.12, ease: "back.out(1.4)" }, sc0.start + 0.08)
+      .from(w1, { opacity: 1, y: 6, scale: 0.97, duration: 0.36, stagger: 0.07, ease: "back.out(1.4)" }, sc0.start + 0.14)
+      .from("#bn-char", { opacity: 1, y: 18, duration: 0.6, ease: "back.out(1.3)" }, sc0.start + 0.25)
+      .to("#bn-hand", { rotation: 18, svgOrigin: "205 220", duration: 0.5, yoyo: true, repeat: 5, ease: "sine.inOut" }, sc0.start + 0.8);
+    ARISO.sceneOut(tl, "#bn-c1", sc1.start + 0.28, sc1.transition);
+
+    ARISO.sceneIn(tl, "#bn-c2", sc1.start, sc1.transition, 0.50);
+    ARISO.cameraPush(tl, "#bn-cam2", sc1.start, sc1.end + 0.4, { z0: 1.0, z1: 1.045, x0: 6, x1: -6, y0: 0, y1: -4 });
+    tl.from(".bn2", { opacity: 0, y: 20, scale: 0.95, duration: 0.45, stagger: 0.12, ease: "power3.out" }, sc1.start + 0.18)
+      .from(".bcard", { opacity: 0, y: 34, scale: 0.92, duration: 0.52, stagger: 0.15, ease: "back.out(1.4)" }, sc1.start + 0.4)
+      .to(".bcard", { y: -7, duration: 0.85, yoyo: true, repeat: 3, ease: "sine.inOut" }, sc1.start + 1.15);
+    ARISO.sceneOut(tl, "#bn-c2", sc2.start + 0.28, sc2.transition);
+
+    const w3 = ARISO.splitWordsInNode(document.querySelector(".bn3-words"));
+    ARISO.sceneIn(tl, "#bn-c3", sc2.start, sc2.transition, 0.50);
+    ARISO.cameraPush(tl, "#bn-cam3", sc2.start, ARISO.duration, { z0: 1.0, z1: 1.045, x0: 0, x1: 0, y0: 4, y1: -6 });
+    tl.from(".bn3", { opacity: 0, y: 24, duration: 0.48, ease: "back.out(1.4)" }, sc2.start + 0.22)
+      .from(w3, { opacity: 0, y: 24, scale: 0.88, duration: 0.42, stagger: 0.1, ease: "back.out(1.5)" }, sc2.start + 0.34);
+
+    const wave = document.getElementById("voice-wave");
+    for (let i=0; i<59; i++) {
+      const h = 3 + 17 * Math.abs(Math.sin(i*.63) * Math.cos(i*.19));
+      const line = document.createElementNS("http://www.w3.org/2000/svg","path");
+      line.setAttribute("d", "M"+(18+i*8)+" "+(80-h)+"v"+(h*2));
+      wave.appendChild(line);
+    }
+    tl.fromTo("#edit-playhead", {x:14}, {x:486, ease:"none", duration:Math.max(.2,sc2.duration-.65)}, sc2.start+.45);
+    const marks = document.querySelectorAll(".process-mark");
+    if (marks.length) tl.from(marks, {scale:0.65, opacity:0, transformOrigin:"center", stagger:0.12, duration:0.42, ease:"back.out(1.4)"}, sc1.start+0.46);
+    tl.from(".result-mark", {opacity:0, y:16, duration:0.4, ease:"power2.out"}, sc2.start+0.32);
+    document.querySelectorAll(".result-mark path").forEach(path => {
+      const len = path.getTotalLength();
+      tl.fromTo(path, {strokeDasharray:len, strokeDashoffset:len}, {strokeDashoffset:0, duration:Math.min(1.2, sc2.duration*0.5), ease:"power2.inOut"}, sc2.start+0.44);
+    });
+    window.__timelines["bangla-explainer-demo"] = tl;
+  </script>
+</body>
+</html>
